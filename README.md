@@ -1,71 +1,113 @@
-# End-to-End QA with Playwright MCP
+# 🚀 QA Agent — From User Stories to Automated Testing
 
-This repository turns a user story into a documented, explored, and automated end-to-end QA workflow. It contains the QA workflow instructions, Playwright agent definitions, test setup, and generated checkout test artifacts. It does not contain the application under test.
+### One user story. A complete, agent-assisted QA workflow.
 
-## What You Provide
+QA Agent turns a user story into structured test scenarios, browser exploration, Playwright automation, execution results, and a report. It brings the repetitive QA steps together so testers can focus on product quality and risk.
 
-Provide a single Markdown user story under `user-stories/`, for example:
+The workflow tests the application described by the story. It does **not** implement application features or fix product defects.
+
+---
+
+## ✨ What the QA Agent Does
+
+| Capability | What happens |
+|---|---|
+| 🧠 Story analysis | Extracts acceptance criteria, business rules, and testing scope. |
+| 🔍 Exploratory testing | Uses a browser to follow key workflows and compare observed behavior with requirements. |
+| 📝 Test planning | Creates positive, negative, boundary, navigation, and UI scenarios. |
+| 🤖 Automation generation | Creates Playwright tests from the plan and exploration results. |
+| ▶️ Cross-browser execution | Runs tests in Chromium, Firefox, and WebKit. |
+| 🩹 Test healing | Investigates automation failures and repairs test code where appropriate. |
+| 📊 Reporting | Records execution results, coverage, evidence, and discovered defects. |
+| 🔗 GitHub publishing | Publishes selected text-based QA artifacts when the GitHub MCP has sufficient permissions. |
+
+Real application failures must remain visible. Tests must not be weakened just to make a product defect appear to pass.
+
+## 🔄 The QA Lifecycle
 
 ```text
-user-stories/SCRUM-101-ecommerce-checkout.md
+USER STORY
+    ↓
+REQUIREMENT ANALYSIS
+    ↓
+TEST PLAN
+    ↓
+EXPLORATORY BROWSER TESTING
+    ↓
+PLAYWRIGHT TEST GENERATION
+    ↓
+CROSS-BROWSER EXECUTION AND HEALING
+    ↓
+TEST REPORT AND DEFECTS
+    ↓
+OPTIONAL GITHUB PUBLISHING
 ```
 
-The story should include:
+The detailed, seven-step instructions are in [`QAEnd2EndPromptFile.md`](./QAEnd2EndPromptFile.md).
 
-- Story description and acceptance criteria
-- Business rules and relevant technical requirements
-- Application URL
-- Test-only credentials, if login is required
+## 🚀 Getting Started
 
-Use demo or dedicated test accounts only. Do not put production credentials, personal information, or secrets in a story. No separate test plan or automation scripts are required as input.
+### What You Provide
 
-## What the Workflow Produces
+Provide **one Markdown user story**, for example:
 
-Following `QAEnd2EndPromptFile.md`, the workflow:
+```text
+user-stories/
+└── SCRUM-101-ecommerce-checkout.md
+```
 
-1. Summarizes the story and identifies its acceptance criteria and scope.
-2. Explores the application and creates a test plan under `specs/`.
-3. Performs exploratory browser testing and records findings and evidence.
-4. Generates Playwright tests under `tests/<story-name>/`.
-5. Runs the suite in Chromium, Firefox, and WebKit; investigates and corrects test issues while retaining real application failures.
-6. Writes an execution report under `test-results/`, including results, defects, and coverage.
-7. Can publish the selected QA artifacts to the configured GitHub repository when GitHub write access is available.
+Include the story description, acceptance criteria, business rules, application URL, and test-only credentials if authentication is needed. No manually written test plan or automation is required as input.
 
-The workflow tests the application described by the story; it does not implement application features or fix application defects. Reported mismatches should remain visible as failures or documented defects rather than being changed to false passes.
+Use demo or dedicated test accounts only. Never put production credentials, personal information, or secrets in a user story.
 
-## Requirements
+### What the Workflow Produces
 
-- VS Code with Copilot and support for the configured custom agents.
+| Output | Location |
+|---|---|
+| Test plan | `specs/` |
+| Exploratory findings | Test report and plan notes |
+| Screenshots | `evidence/` when captured |
+| Playwright tests | `tests/<story-name>/` |
+| Execution report and defect log | `test-results/` |
+| Published artifacts | Configured GitHub repository, when permitted |
+
+### Requirements
+
+- VS Code with GitHub Copilot and support for the configured custom agents.
 - Node.js 20 or newer and npm.
-- The project dependencies installed with `npm install`.
-- Playwright browser binaries installed with `npx playwright install`.
-- The models named in `.github/agents/` must be available to the Copilot runtime. If they are not, select supported models or run the affected workflow steps directly.
+- The AI models named in `.github/agents/` must be available to the Copilot runtime.
+- The MCP servers listed below, configured in the MCP file used by your host.
 
-## MCP Servers
+Install dependencies and browser binaries:
 
-The workspace MCP configuration uses three servers. The two Playwright servers support local exploration and test planning/generation. GitHub is needed only for repository publishing.
-
-| Server | Type | Configuration | Purpose |
-|---|---|---|---|
-| `playwright` | `stdio` | Command `npx`; args `["@playwright/mcp@latest"]` | General-purpose browser interaction for exploratory testing. |
-| `playwright-test` | `stdio` | Command `npx`; args `["playwright", "run-test-mcp-server"]`; tools `["*"]` | Playwright planning, test generation, execution, and healing tools. |
-| `github` | `http` | URL `https://api.githubcopilot.com/mcp/`; tools `["*"]` | Read repository information and publish files/commits. Requires GitHub write permission to publish. |
-
-### GitHub Authentication
-
-The GitHub server expects an HTTP `Authorization` header using a GitHub personal access token:
-
-```text
-Authorization: Bearer <YOUR_GITHUB_TOKEN>
+```powershell
+npm install
+npx playwright install
 ```
 
-Configure the token through the MCP host's supported secret or secure-input mechanism. If the host requires a literal value in a local config file, keep that file private and never commit or paste the token into chat. For a fine-grained token, select the target repository and grant **Contents: Read and write** (and the required repository metadata access). A classic token generally needs the appropriate `repo` permission, especially for private repositories.
+If a configured agent model is unavailable, choose a model supported by your Copilot runtime or perform that workflow step directly.
 
-After changing credentials or permissions, reconnect/reload the GitHub MCP server and verify it can access the target repository before publishing. A successful read does not necessarily mean the token has write permission.
+## 🛠️ Technology
 
-### Local MCP Configuration
+- **AI agents:** GitHub Copilot custom agents
+- **Browser automation:** Playwright
+- **MCP servers:** Playwright MCP, Playwright Test MCP, and optionally GitHub MCP
+- **Browsers:** Chromium, Firefox, and WebKit
+- **Runtime:** Node.js and npm
 
-Use the structure already present in the workspace `.mcp.json` and fill in the GitHub token using your MCP host's secure-value mechanism. A redacted example of the relevant shape is:
+## 🔌 MCP Server Configuration
+
+The workspace uses two Playwright servers for browser work and test tooling. GitHub MCP is optional until you want to publish.
+
+| MCP server | Type | Required configuration | Purpose |
+|---|---|---|---|
+| `playwright` | `stdio` | Command `npx`; args `["@playwright/mcp@latest"]` | Browser interaction and exploratory testing. |
+| `playwright-test` | `stdio` | Command `npx`; args `["playwright", "run-test-mcp-server"]`; tools `["*"]` | Planner, generator, test runner, and healer tools. |
+| `github` | `http` | URL `https://api.githubcopilot.com/mcp/`; tools `["*"]`; bearer token | Repository access and publishing. |
+
+### Example Workspace Configuration
+
+Use the configuration format supported by your MCP host. This redacted example follows the workspace `.mcp.json` structure:
 
 ```json
 {
@@ -93,32 +135,41 @@ Use the structure already present in the workspace `.mcp.json` and fill in the G
 }
 ```
 
-`<YOUR_GITHUB_TOKEN>` is a placeholder, not a usable token. Do not commit the populated config. The workspace `.mcp.json` and `.vscode/mcp.json` paths are ignored by Git.
+`<YOUR_GITHUB_TOKEN>` is a placeholder. Store the real token using your MCP host's secret or secure-input mechanism. If your host requires a literal value in a local config file, keep it private. The workspace `.mcp.json` and `.vscode/mcp.json` are ignored by Git; do not remove those protections or publish populated MCP configuration.
 
-## Run the Generated Tests
+### GitHub Token Permissions
 
-After installing dependencies and browsers:
+For a fine-grained token, select the target repository and grant **Contents: Read and write** plus repository metadata access. A classic token needs the appropriate `repo` scope, especially for private repositories.
+
+Publishing GitHub Actions workflow files under `.github/workflows/` can require additional workflow-specific permission (the `workflow` scope for classic tokens). Grant only what the publishing task needs. After changing credentials or permissions, reconnect the GitHub MCP server and verify write access before publishing.
+
+## ▶️ Run the Checkout Tests
 
 ```powershell
-npm install
-npx playwright install
 npx playwright test tests/saucedemo-checkout --reporter=list
 ```
 
-The Playwright configuration defines Chromium, Firefox, and WebKit projects. Replace the test directory with the directory generated for the story you are testing.
+The test directory can be changed to the folder generated for your story. The configured Playwright projects cover Chromium, Firefox, and WebKit.
 
-## Repository Layout
+## 📁 Repository Structure
 
 ```text
 .github/agents/       Planner, generator, and healer agent definitions
 user-stories/         User stories supplied to the workflow
-specs/                Generated test plans
+specs/                Test plans
 tests/                Playwright tests and shared test setup
-test-results/         Execution report and generated test output
-evidence/             Exploratory screenshots (when captured)
+test-results/         Execution reports (may be gitignored locally)
+evidence/             Exploratory screenshots when captured
 QAEnd2EndPromptFile.md
-                      Seven-step workflow instructions
-playwright.config.ts  Browser projects and Playwright test settings
+                      Complete seven-step workflow instructions
+playwright.config.ts  Browser projects and Playwright settings
 ```
 
-Test reports and screenshots may be generated locally and are not necessarily part of a GitHub MCP text-file publish. Review the intended files and exclude local secrets and unrelated workspace configuration before publishing.
+## 🎯 Scope and Publishing Notes
+
+QA Agent tests the application in the story; it does not implement features or repair application defects. A healer should fix automation problems, not hide unmet requirements.
+
+Reports, screenshots, and generated files may be local or excluded from a particular publish operation. GitHub MCP file tools may publish text files but not binary screenshots. Review the selected files before publishing, and always exclude MCP credentials, secrets, generated dependencies, and unrelated local configuration.
+
+### Explore. Plan. Automate. Execute. Report.
+**One user story. A complete QA lifecycle.**
